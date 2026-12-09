@@ -1,0 +1,8 @@
+[package]
+name = "carro-dados"
+description = "Formulas dos valores medidos (VAG) e falhas VAG -> SAE em portugues"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

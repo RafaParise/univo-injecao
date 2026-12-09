@@ -1,0 +1,11 @@
+[package]
+name = "carro-kline"
+description = "Linha K e KW1281 da central Marelli 4SV do Gol (cabo KKL FTDI); so le, escrita controlada"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
+libc = "0.2"

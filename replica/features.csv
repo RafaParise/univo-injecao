@@ -1,0 +1,58 @@
+feature,area,priority,original,clone,notes
+Acordar a central a 5 baud (endereco 01) e achar 9600/10400,linha K,must,yes,yes,carro-kline com 12 testes contra a central simulada
+Conferir o eco do cabo de um fio e o complemento de cada byte,linha K,must,yes,yes,carro-kline
+Detectar KW1281 x KWP2000 pelos bytes-chave,linha K,must,yes,yes,KWP2000 avisa e para (usar Caruspex no PC)
+Ler identificacao da central (blocos F6),linha K,must,yes,yes,
+Ler grupo de valores medidos (0x29 -> E7),linha K,must,yes,yes,
+Ler falhas (0x07 -> FC) em varios blocos,linha K,must,yes,yes,
+Manter a sessao viva (ACK a cada <= 500 ms),linha K,must,yes,yes,manter() no nucleo; laco na F2
+Reconectar sozinho se o cabo soltar,linha K,must,yes,no,
+USB FTDI no Android sem root (baud break latencia 1 ms),usb,must,yes,partial,F2: fd do UsbDeviceConnection + ioctl usbfs no Rust
+Avisar o chip do cabo (FTDI CH340 falso),usb,should,no,no,
+Formulas dos valores (rpm temp V % mbar ms avanco bits),dados,must,yes,yes,carro-dados 4 testes
+Formula desconhecida sem unidade inventada,dados,must,no,yes,P4
+Falhas VAG -> SAE P0 em portugues com o que verificar,dados,must,yes,yes,tabela 4LV; ampliar com leitura real
+Painel ao vivo com 6+ sensores e cores azul/verde/vermelho,painel,must,yes,yes,
+Todos os grupos da 4SV no painel (001-006 010 014-016 030-033 050 054 060 062 099),painel,must,no,partial,pedido do Rafael: todos os sensores
+Consumo instantaneo L/h e L/100 km pelo tempo de injecao,painel,must,yes,yes,P5: sem MAF no Gol
+Corte de injecao em desaceleracao (0.0 L/100),painel,should,yes,no,
+Trajeto: distancia duracao media combustivel,painel,must,yes,yes,
+Balanco min/max do trajeto,painel,should,yes,yes,
+Autonomia e tanque calibrados pelo tanque cheio,painel,should,yes,yes,P7: nunca mostrar ajuste como medida
+Personalizar as casas do painel,painel,could,yes,no,
+Achados em portugues (mistura pobre bateria fraca termostato),diagnostico,must,no,yes,BLUEPRINT secao 7
+Explorador de grupos 000-255 e bytes crus,diagnostico,should,yes,no,modo tecnico
+Registro tecnico e sessao gravada,diagnostico,should,yes,yes,registro na Sessao
+Relatorio (texto/JSON) para compartilhar,diagnostico,should,yes,yes,
+Apagar falhas com sim do Rafael,oficina,should,yes,no,F4; P10
+Ajuste basico da borboleta 060 com pre-requisitos,oficina,should,yes,no,F4; P10
+Zerar adaptacoes canal 00,oficina,could,yes,no,F4: so com plano escrito (regra 2: gravar adaptacao)
+Teste de atuadores,oficina,could,no,no,F4
+Modo simulacao sem cabo com valores reais de marcha lenta,demo,must,yes,yes,P8; central simulada byte a byte
+Interface pixel art preta e azul #0078D4 do A12,ui,must,no,yes,
+Tudo em portugues do Brasil,ui,must,no,partial,P6
+Sem internet nem auto-atualizacao,seguranca,must,no,yes,P9
+Ponte com o univo-core (pedidos de leitura e respostas JSON),univo,must,no,no,BLUEPRINT secao 6
+Telemetria do carro no banco offline do Rafael,univo,should,no,yes,mesma regra da telemetria do A12
+CLI no PC (Linux) com o mesmo nucleo,pc,should,no,no,carro-diag-cli
+Logos e temas das marcas,skip,could,yes,skip,marca registrada
+Perfis europeus (Simos ME7.5 EDC15),skip,could,yes,skip,nao servem ao Gol
+Jauge do combinado 0x17,skip,could,yes,skip,o painel do Gol 2003 nao fala KW1281 [Provavel]
+Aviso claro: cabo achado / carro reconhecido de fato (identificacao lida) / perdeu a conexao,ui,must,no,partial,pedido do Rafael 08/12 ~23h40
+Cada teste diz antes: motor LIGADO ou DESLIGADO (so ignicao) e confere na central,ui,must,no,yes,pedido do Rafael; confere rpm>0 ou rpm=0 no grupo 001
+Barra de progresso em tudo que demora (acordar a central 2-15 s; varredura de grupos),ui,must,no,yes,pedido do Rafael
+Cada valor explicado: bom / atencao / ruim com a faixa aceitavel ao lado,ui,must,no,yes,pedido do Rafael; Estado + texto
+Zerar o computador de bordo (trajeto e medias),painel,must,yes,yes,pedido do Rafael
+Reler todos os sensores (varredura completa dos grupos com progresso),diagnostico,must,no,yes,pedido do Rafael
+Velocimetro e conta-giros grandes (velocidade e rotacao da central),painel,must,no,yes,pedido do Rafael; velocidade so se a 4SV mandar (grupo 005)
+Checklist guiado (ignicao -> motor ligado frio -> quente -> acelerar 2000 rpm) para qualquer um fazer,diagnostico,must,no,yes,pedido do Rafael: qualquer um pega e faz todos os testes
+"Driver do cabo FTDI embutido (o ""CD"" refeito em Rust: velocidade quebra latencia leitura escrita)",usb,must,yes,partial,pedido 09/12: substitui os drivers de Windows do CD; documentacao publica da FTDI
+Conferir o conteudo do CD quando chegar (sem executar),usb,should,no,no,registrar; VAG-COM 409.1 do CD costuma ser copia pirata
+Modo dirigindo: tela grande sem toque obrigatorio e alertas por voz,painel,must,no,yes,pedido 09/12: dirigir conectado; nao mexer no celular andando
+Telemetria do carro gravada a cada leitura no aparelho (SQLite + jsonl),univo,must,no,yes,pedido 09/12: offline sempre
+Envio online pelos dados moveis para o PC do Rafael (Tailscale) sem nuvem de terceiros,univo,must,no,yes,pedido 09/12: o app fica sem internet; o univo-core do Termux envia
+Prevencao: tendencias (mistura pobre/rica pela adaptacao lambda; temperatura; bateria e carga; falhas de ignicao; borboleta suja),diagnostico,must,no,partial,pedido 09/12; regras com fonte e certeza
+Relatorios com numeros reais (por trajeto semana e mes) no app e para as IAs,univo,must,no,partial,pedido 09/12
+Pressao e temperatura do oleo,skip,should,no,skip,a central 4SV nao mede oleo [Provavel]: so o interruptor da luz do painel; precisa sensor extra (projeto de hardware a parte)
+Lembretes de manutencao (oleo, cambio, arrefecimento, pneus, freios...),cuidados,should,no,yes,novo: nao existe no OldBoard; 14 itens com prazo km/tempo e spool para as IAs
+Tela de injecao programavel (Speeduino) pelo celular,futuro,could,no,no,estudo em docs/INJECAO-PROPRIA.md

@@ -1,0 +1,20 @@
+[package]
+name = "univo-injecao"
+description = "Univo Injecao: app Android 100% Rust (NativeActivity, pixel art desenhado a mao) que le a central da injecao do Gol 2003 1.0 (Marelli 4SV) pelo cabo KKL"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "univo_injecao"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+carro-kline = { path = "../carro-kline" }
+carro-dados = { path = "../carro-dados" }
+font8x8 = { version = "0.3", default-features = false, features = ["unicode"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6", features = ["native-activity"] }
+ndk = "0.9"
+jni = "0.21"

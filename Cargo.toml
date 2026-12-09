@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["crates/carro-kline", "crates/carro-dados", "crates/univo-injecao"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "0.1.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

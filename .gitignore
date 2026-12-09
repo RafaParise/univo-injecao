@@ -1,0 +1,11 @@
+# programas de terceiros: ficam só no PC (hash em terceiros/LEIA-ME.md)
+terceiros/*/
+!terceiros/LEIA-ME.md
+# leituras do carro e registros do kw1281test
+leituras/
+*.log
+target/
+# capturas do OldBoard: so referencia, nunca vao ao app nem ao git
+replica/screens/
+replica/clone-screens/*.ppm
+replica/clone-screens/A12-*.png

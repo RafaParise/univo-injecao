@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Univo Injecao: app 100% Rust (NativeActivity do proprio Android, sem codigo Java). Sem permissao de internet. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="br.univo.injecao" android:versionCode="1" android:versionName="0.1.0">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="31" />
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <application android:label="Univo Injeção" android:hasCode="false" android:allowBackup="false"
+        android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        <activity android:name="android.app.NativeActivity" android:exported="true"
+            android:screenOrientation="sensorLandscape" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode|density">
+            <meta-data android:name="android.app.lib_name" android:value="univo_injecao" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

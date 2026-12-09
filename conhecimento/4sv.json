@@ -1,0 +1,54 @@
+{
+  "versao": 1,
+  "atualizado": "2026-11-29",
+  "aviso": "Base: manual VW da Marelli 4LV (Polo 6N) e fontes brasileiras; [Provável] para a 4SV do Gol 1.0 8V 2003 ate o primeiro teste confirmar.",
+  "carro": {"modelo": "VW Gol G3 2003 1.0 8V Special", "motor": "EA111", "central": "Magneti Marelli IAW 4SV (J537)", "endereco": 1,
+            "protocolo_provavel": "KW1281 (VAG 'rapid data transfer'); KWP2000 possivel", "velocidades": [9600, 10400],
+            "conector": "16 pinos, pino 7 linha K, pes do motorista perto da caixa de fusiveis"},
+  "seguranca": {
+    "ler": ["ReadIdent", "ReadFaultCodes", "GroupRead", "ReadSoftwareVersion", "AutoScan"],
+    "com_sim_do_rafael_carro_parado": ["ClearFaultCodes", "BasicSetting 60", "ActuatorTest"],
+    "proibido": ["SetSoftwareCoding", "AdaptationSave", "Load*", "Write*", "Dump*Flash", "GetSKC", "Reset", "FindLogins", "endereco 25 (imobilizador)"]
+  },
+  "formulas": {
+    "0x01": "rotacao = 0.2*a*b rpm", "0x02": "% = 0.002*a*b", "0x04": "avanco = |b-127|*0.01*a graus APMS",
+    "0x05": "temperatura = a*(b-100)*0.1 C", "0x06": "tensao = 0.001*a*b V", "0x07": "velocidade = 0.01*a*b km/h",
+    "0x0F": "tempo = 0.01*a*b ms", "0x12": "pressao = 0.04*a*b mbar", "0x14": "adaptacao = a*(b-128)/128 %",
+    "0x15": "tensao = 0.001*a*b V", "0x16": "tempo = 0.001*a*b ms", "0x17": "% = b/256*a", "0x21": "% = 100*b/a (a=0: 100*b/255)",
+    "0x25": "bits = b", "0x00": "vazio", "outra": "mostrar a*256+b e a formula em hex"
+  },
+  "grupos": {
+    "1":  {"campos": ["rotacao", "temperatura da agua", "regulacao lambda %", "8 bits de estado"], "normal": ["800-900 rpm", "85-110 C", "-15..+15 %", "11111111"]},
+    "2":  {"campos": ["rotacao", "carga %", "tempo de injecao ms", "pressao do coletor mbar"], "normal": ["800-900", "10-20 %", "2.0-4.0 ms", "240-420 mbar"]},
+    "3":  {"campos": ["rotacao", "pressao do coletor", "borboleta G187 %", "avanco"], "normal": ["800-900", "240-420 mbar", "0-11 %", "0-10 APMS"]},
+    "4":  {"campos": ["rotacao", "tensao da central", "temperatura da agua", "temperatura do ar"], "normal": ["800-900", "12.0-15.0 V", "80-110 C", "-30..120 C"]},
+    "5":  {"campos": ["rotacao", "carga", "velocidade", "modo"], "normal": ["800-900", "10-20 %", "0 km/h", "Idling"]},
+    "6":  {"campos": ["rotacao", "correcao de altitude %", "temperatura do ar", "carga"], "normal": ["800-900", "-30..+5 %", "-40..120 C", "10-20 %"]},
+    "10": {"campos": ["rotacao", "borboleta %", "carga", "avanco"], "normal": ["", "0-11 % (acima: refazer adaptacao 060)", "10-20 %", "0-10"]},
+    "14": {"campos": ["rotacao", "carga", "total de falhas de ignicao", "estado"], "normal": ["", "", "0", "ativado"]},
+    "22": {"campos": ["rotacao", "carga", "retardo cil 2", "retardo cil 1"], "normal": ["", "", "0 em marcha lenta", "0 em marcha lenta"]},
+    "28": {"campos": ["rotacao", "carga", "temperatura da agua", "teste do sensor de detonacao"], "normal": ["2000-4000", "50-70 %", "60-110 C", "Sys. OK"]},
+    "30": {"campos": ["estado da sonda (regulacao ativa, sonda pronta, aquecimento)"], "normal": ["111"]},
+    "32": {"campos": ["adaptacao lambda carga parcial %", "adaptacao lambda marcha lenta %"], "normal": ["-10..+10 %", "-10..+10 %"]},
+    "33": {"campos": ["tensao da sonda V", "regulacao %"], "normal": ["oscila 0-1 V", "oscila perto de 0"]},
+    "50": {"campos": ["rotacao", "rotacao prescrita", "compressor A/C", "modo A/C"], "normal": ["800-900", "840-850", "", ""]},
+    "54": {"campos": ["rotacao", "modo", "borboleta G187 %", "pedal G79 %"], "normal": ["", "marcha lenta/carga parcial/plena/desaceleracao", "0-100", "0-100"]},
+    "60": {"campos": ["condicao", "borboleta G188 %", "passo", "resultado"], "normal": ["", "10-85 %", "0-12", "ADP OK"], "uso": "ajuste basico (funcao 04), ignicao ligada, motor parado"},
+    "62": {"campos": ["pedal G185 %", "pedal G79 %", "borboleta G188 %", "borboleta G187 %"], "normal": ["0-100", "0-100", "3-97", "3-97"]},
+    "70": {"campos": ["canister N80"], "normal": ["TVV OK"]},
+    "99": {"campos": ["rotacao", "temperatura da agua", "regulacao lambda", "lambda ON/OFF"], "normal": ["800-900", "80-110 C", "-10..+10 %", "λ-Reg. ON"]}
+  },
+  "bits_grupo_1": ["agua > 80 C", "rotacao < 2000", "borboleta fechada", "regulacao lambda OK", "marcha lenta", "compressor A/C desligado", "catalisador quente", "nenhuma falha"],
+  "falhas": "docs/falhas-4lv.md (VAG -> SAE: VAG - 16384, ex. 16955 -> P0571)",
+  "regras": [
+    {"se": "falha 16955 e EPC acesa", "entao": "lampadas de freio queimadas ou interruptor do pedal", "certeza": "Certo", "fonte": "Web Automotivo"},
+    {"se": "grupo 1 lambda > +10 % ou grupo 32 > +10 %", "entao": "mistura pobre: entrada falsa de ar, mangueiras, pressao de combustivel", "certeza": "Provavel"},
+    {"se": "lambda < -10 %", "entao": "mistura rica: injetor, canister N80, pressao alta", "certeza": "Provavel"},
+    {"se": "grupo 33 parado perto de 0.45 V", "entao": "sonda sem sinal ou sem aquecimento (grupo 30 bit 3)", "certeza": "Provavel"},
+    {"se": "grupo 4 tensao < 12.5 V com motor ligado", "entao": "carga fraca: alternador, correia, bateria", "certeza": "Provavel"},
+    {"se": "agua nao passa de 80 C depois de 15 min rodando", "entao": "termostato aberto ou sensor", "certeza": "Provavel"},
+    {"se": "grupo 2 pressao do coletor > 420 mbar em marcha lenta", "entao": "vacuo baixo: entrada de ar, ponto, compressao", "certeza": "Provavel"},
+    {"se": "grupo 10 borboleta > 11 % em marcha lenta", "entao": "borboleta suja ou desadaptada: limpar e ajuste basico 060", "certeza": "Certo", "fonte": "manual 4LV"},
+    {"se": "grupos 14-16 com falhas > 0", "entao": "vela, cabo, bobina ou injetor do cilindro", "certeza": "Certo", "fonte": "manual 4LV"}
+  ]
+}
