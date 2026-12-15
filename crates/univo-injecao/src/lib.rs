@@ -3,6 +3,7 @@
 //! PC). `android`: a NativeActivity (janela, toque, permissão USB).
 
 pub mod sessao;
+pub mod fonte;
 pub mod tela;
 pub mod trabalho;
 pub mod diagnostico;

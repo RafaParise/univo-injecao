@@ -1,9 +1,9 @@
 //! Tela em pixel art desenhada à mão num quadro de pixels (igual no PC e no celular; os testes geram a imagem).
 //! Cores e tamanhos vêm dos tokens (`replica/design/tokens.json`): preto, azul #0078D4, sem cantos, borda de 2 dp.
-//! Fonte: font8x8 (domínio público), com os acentos do português (Latin-1).
+//! Fonte: Univo Pixel (src/fonte.rs, gerada pelo univo-fonte/ferramentas/exportar.py; 14/12/2026, antes font8x8).
 
 use carro_dados::Estado;
-use font8x8::{UnicodeFonts, BASIC_FONTS, LATIN_FONTS};
+use crate::fonte;
 
 use crate::cuidados::{Cuidados, Situacao};
 use crate::diagnostico::{Achado, Ajustes, Leituras, Sensores, Trajeto};
@@ -56,92 +56,65 @@ impl Quadro {
         self.ret((x + w).saturating_sub(b), y, b, h, c);
     }
 
-    fn glifo(ch: char) -> [u8; 8] {
-        // As maiúsculas acentuadas do font8x8 saem parecidas com minúsculas: monto a letra base um ponto
-        // abaixo com o acento em uma linha em cima (Ç: o gancho embaixo).
-        let acento = |base: char, marca: u8| {
-            let g = BASIC_FONTS.get(base).unwrap_or([0; 8]);
-            let mut r = [0u8; 8];
-            r[0] = marca;
-            r[1..].copy_from_slice(&g[..7]);
-            r
-        };
+    /// Letra que a fonte não tem: a parecida; emoji vira espaço.
+    fn reserva(ch: char) -> char {
         match ch {
-            'Á' | 'É' | 'Í' | 'Ó' | 'Ú' => return acento(Self::sem_acento(ch), 0x30),
-            'À' => return acento('A', 0x0C),
-            'Â' | 'Ê' | 'Ô' => return acento(Self::sem_acento(ch), 0x14),
-            'Ã' | 'Õ' => return acento(Self::sem_acento(ch), 0x2A),
-            'Ç' => {
-                let mut g = BASIC_FONTS.get('C').unwrap_or([0; 8]);
-                g[7] = 0x18;
-                return g;
-            }
-            _ => {}
-        }
-        BASIC_FONTS
-            .get(ch)
-            .or_else(|| LATIN_FONTS.get(ch))
-            .or_else(|| match ch {
-                '—' | '–' => BASIC_FONTS.get('-'),
-                '…' => BASIC_FONTS.get('.'),
-                _ => BASIC_FONTS.get('?'),
-            })
-            .unwrap_or([0; 8])
-    }
-
-    fn sem_acento(ch: char) -> char {
-        match ch {
-            'Á' | 'À' | 'Â' | 'Ã' => 'A',
-            'É' | 'Ê' => 'E',
-            'Í' => 'I',
-            'Ó' | 'Ô' | 'Õ' => 'O',
-            'Ú' => 'U',
-            'Ç' => 'C',
-            c => c,
+            '•' | '・' => '·',
+            '⧸' | '∕' => '/',
+            c if fonte::LETRAS.binary_search_by_key(&(c as u32), |l| l.0).is_ok() => c,
+            c if (c as u32) >= 0x2600 => ' ',
+            _ => '?',
         }
     }
 
-    /// Escreve `t` com escala `e` (cada ponto da fonte = e×e pixels). Devolve a largura usada.
+    /// Escreve `t` com escala `e` (cada célula da fonte = e×e pixels); `y` é o topo da maiúscula. Devolve a largura usada.
     pub fn texto(&mut self, x: usize, y: usize, t: &str, e: usize, c: u32) -> usize {
         let mut cx = x;
-        for ch in t.chars() {
-            let g = Self::glifo(ch);
-            for (linha, bits) in g.iter().enumerate() {
+        for ch in t.chars().map(Self::reserva) {
+            for (linha, bits) in fonte::glifo(ch).iter().enumerate() {
+                let yy = y as isize + (linha as isize + fonte::TOPO as isize) * e as isize;
+                if yy < 0 {
+                    continue;
+                }
                 for col in 0..8 {
                     if bits >> col & 1 == 1 {
-                        self.ret(cx + col * e, y + linha * e, e, e, c);
+                        self.ret(cx + col * e, yy as usize, e, e, c);
                     }
                 }
             }
-            cx += 8 * e;
+            cx += fonte::avanco(ch) as usize * e;
         }
         cx - x
     }
 
     pub fn largura_texto(t: &str, e: usize) -> usize {
-        t.chars().count() * 8 * e
+        t.chars().map(|c| fonte::avanco(Self::reserva(c)) as usize).sum::<usize>() * e
     }
 
     /// Texto cortado com "…" para caber em `max` pixels.
     pub fn texto_cabe(&mut self, x: usize, y: usize, t: &str, e: usize, c: u32, max: usize) {
-        let cabem = max / (8 * e).max(1);
-        if t.chars().count() <= cabem {
+        if Self::largura_texto(t, e) <= max {
             self.texto(x, y, t, e, c);
-        } else {
-            let curto: String = t.chars().take(cabem.saturating_sub(1)).collect();
-            self.texto(x, y, &(curto + "…"), e, c);
+            return;
+        }
+        let letras: Vec<char> = t.chars().collect();
+        let mut n = letras.len();
+        while n > 1 && Self::largura_texto(&(letras[..n - 1].iter().collect::<String>() + "…"), e) > max {
+            n -= 1;
+        }
+        if n > 1 {
+            self.texto(x, y, &(letras[..n - 1].iter().collect::<String>() + "…"), e, c);
         }
     }
 
     /// Texto quebrado por palavras em até `linhas` linhas de `max` pixels. Devolve as linhas usadas.
     pub fn texto_quebrado(&mut self, x: usize, y: usize, t: &str, e: usize, c: u32, max: usize, linhas: usize) -> usize {
-        let cabem = (max / (8 * e).max(1)).max(1);
         let mut l: Vec<String> = vec![String::new()];
         for p in t.split_whitespace() {
             let atual = l.last_mut().unwrap();
             if atual.is_empty() {
                 atual.push_str(p);
-            } else if atual.chars().count() + 1 + p.chars().count() <= cabem {
+            } else if Self::largura_texto(&format!("{atual} {p}"), e) <= max {
                 atual.push(' ');
                 atual.push_str(p);
             } else {
@@ -931,12 +904,11 @@ fn barra_baixo(m: &Modelo, q: &mut Quadro, b: &mut Vec<Botao>) {
 #[cfg(test)]
 mod testes {
     #[test]
-    fn maiuscula_acentuada_e_a_letra_base_com_acento_em_cima() {
-        let i = Quadro::glifo('Í');
-        assert_ne!(i[0], 0);
-        assert_eq!(&i[1..], &BASIC_FONTS.get('I').unwrap()[..7]);
-        assert_eq!(Quadro::glifo('Ç')[7], 0x18);
-        assert_ne!(Quadro::glifo('Ã'), Quadro::glifo('Á'));
+    fn maiuscula_acentuada_tem_o_acento_acima_e_cedilha_embaixo() {
+        let i = fonte::glifo('Í');
+        assert_ne!(i[..3], [0, 0, 0], "acento acima da maiúscula");
+        assert_ne!(fonte::glifo('Ã'), fonte::glifo('Á'));
+        assert_ne!(fonte::glifo('Ç')[10..], [0, 0, 0], "cedilha embaixo");
     }
 
     use super::*;
@@ -978,7 +950,7 @@ mod testes {
     #[test]
     fn todas_as_letras_da_tela_existem_na_fonte() {
         for ch in "UNIVO INJEÇÃO ÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç°—…".chars() {
-            assert!(BASIC_FONTS.get(ch).or_else(|| LATIN_FONTS.get(ch)).is_some() || "—…".contains(ch), "{ch}");
+            assert!(fonte::LETRAS.binary_search_by_key(&(ch as u32), |l| l.0).is_ok(), "{ch}");
         }
     }
 
